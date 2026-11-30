@@ -1,0 +1,41 @@
+I tested the Manager and Validator classes this week.
+I chose to test the Mangager because it handles the main
+functionality of the application. I chose to test the 
+Validator class because it ensures that information
+entered meets the library's requirements. Both classes
+can be tested independently without launching the JavaFX
+interface. I created a total of 20 JUnit tests, with 12
+for the Manager and 8 for the Validator. These tests
+covered the normal operations, boundary conditions, invalid
+input, and collection integrity.
+
+One test case that is especially important is 
+replaceAllGames_duplicateIds_shouldPreserveLibrary().
+This test attempted to replace the library with a collection
+containing duplicate game IDs. It verified that an exception
+is thrown and that the original library is unharmed, thus
+preventing regression in the library.
+
+I refacored the filtering methods within the Manager after
+implementing the test units. Before filterByGenre() and
+FilterByPlatform() contained nearly identical loops that
+traversed the collection and returned matching games.
+I extracted this duplicated logic into filterGames() that
+accepts a Predicate. The unit tests helped verify that
+these changes were good due to being able to check that
+the existing behaviors remained intact without the need to
+manually test every scenario.
+
+If I had more time, I would expand the test suite to include
+the Persistance file since being able to confirm that the
+information is able to be saved and loaded correctly, if
+malformed files are appropiately handled, and the library
+is properly preserved.
+
+All 20 unit tests passed before and after refactoring, with
+zero failures, errors, or skipped tests. To execute the tests
+I ran the Maven command: mvn clean test : in the terminal.
+
+I also figured out that Git and Github are different things
+so I am now using both correctly as I wasnt beforehand. I
+apologize for that consistant error.
