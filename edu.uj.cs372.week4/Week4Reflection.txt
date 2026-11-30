@@ -1,0 +1,17 @@
+I decided to use a pipe-delimited text file named games.txt to 
+store the information within my library. Each line represents
+a single game and it has to contain all eight of the fields.
+I chose this due to readability and it allows unique characters
+to appear in the title of the games without interfering with 
+the information. I also made the java file VideoGamePersistence
+to handle the reading and writing files while keeping those
+responsibilities seperate from the gi and manager class.
+
+One specific error I handled was loading a library that didnt
+exist and I felt that would probably come up often. Instead of
+crashing I made it so it throws a warning informing the user that
+they need to save their library.
+
+I am planning on adding a feature to allow users to choose where
+they save their libraries and which ones that they load in future
+weeks.
