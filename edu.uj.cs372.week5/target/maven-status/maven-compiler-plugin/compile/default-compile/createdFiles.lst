@@ -1,0 +1,7 @@
+edu\uj\cs372\project\service\VideoGameManager.class
+edu\uj\cs372\project\ui\Main.class
+edu\uj\cs372\project\service\VideoGameValidator.class
+edu\uj\cs372\project\model\VideoGame.class
+edu\uj\cs372\project\persistence\VideoGamePersistence.class
+edu\uj\cs372\project\ui\VideoGameApp.class
+edu\uj\cs372\project\ui\VideoGameApp$1.class

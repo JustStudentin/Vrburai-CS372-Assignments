@@ -1,0 +1,25 @@
+I reorganized my library into four seperate packages, those being
+model, persistence, service, and ui. The model package contains
+the VideoGame class, which represents the information of each
+game. Service has the manager and validator that handle their
+namesakes. Persistence handles the reading and writing of files.
+Lastly, UI contatins the App and Main, which provide testing and
+graphics.
+
+My start method in my App file was very unoptimized as it was
+responsible for basically everything in the file. Now I have
+seperated the responsibilities of the file into smaller methods
+that allow the start to focus on initializing and displaying.
+
+I used the Extract Method and Extract Class refactoring techniques.
+I used Extract Method to seperate event handlers and operations
+that repeat into individual methods while I used Extract Class
+to create the Validator since similar validation rules previously
+existed in both App and Persistence. 
+
+These changes will make it easier to update and implement more
+features going forward with these projects. With my new changes
+I can test the validation rules independentaly of the gi as well
+as being able to change the rating range or more validations
+through the Validator rather than needing to modify multiple
+classes.
