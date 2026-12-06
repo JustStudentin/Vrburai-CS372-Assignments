@@ -6,6 +6,7 @@ import edu.uj.cs372.project.model.VideoGame;
 import edu.uj.cs372.project.service.VideoGameManager;
 import edu.uj.cs372.project.service.VideoGameValidator;
 import edu.uj.cs372.project.persistence.VideoGamePersistence;
+import edu.uj.cs372.project.persistence.GameRepository;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -31,7 +32,7 @@ public class VideoGameApp extends Application
     private final VideoGameManager manager =
         new VideoGameManager();
 
-    private final VideoGamePersistence persistence =
+    private final GameRepository persistence =
         new VideoGamePersistence();
 
     // Available genres

@@ -13,15 +13,27 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class VideoGamePersistence
+public class VideoGamePersistence implements GameRepository
 {
-    private static final Path FILE_PATH = Path.of("games.txt");
+    private final Path filePath;
 
+    // Default constructor
+    public VideoGamePersistence()
+    {
+        this(Path.of("games.txt"));
+    }
+
+    // Constructor for a custom file location
+    public VideoGamePersistence(Path filePath)
+    {
+        this.filePath = filePath;
+    }
     // Save all games to a file
+    @Override
     public void saveGames(List<VideoGame> games) throws IOException
     {
         Path temporaryFile = Files.createTempFile(
-            FILE_PATH.toAbsolutePath().getParent(),
+            filePath.toAbsolutePath().getParent(),
             "games-", ".tmp"
         );
 
@@ -50,9 +62,9 @@ public class VideoGamePersistence
             }
 
             Files.move(
-                temporaryFile,
-                FILE_PATH,
-                StandardCopyOption.REPLACE_EXISTING
+            temporaryFile,
+            filePath,
+            StandardCopyOption.REPLACE_EXISTING
             );
         }
         finally
@@ -62,13 +74,14 @@ public class VideoGamePersistence
     }
 
     // Load all games from a file
+    @Override
     public List<VideoGame> loadGames() throws IOException
     {
         List<VideoGame> loadedGames = new ArrayList<>();
         Set<Integer> usedIds = new HashSet<>();
 
         try (BufferedReader reader =
-                 Files.newBufferedReader(FILE_PATH))
+                 Files.newBufferedReader(filePath))
         {
             String line;
             int lineNumber = 0;
