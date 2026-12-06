@@ -5,4 +5,4 @@
 5|The Witcher 3: Wild Hunt|CD Projekt Red|RPG|PC|2015|true|9.7
 6|Hollow Knight|Team Cherry|Metroidvania|PC|2017|false|9.2
 7|Celeste|Matt Makes Games|Platformer|PC|2018|true|9.3
-9|Pluh|Buh|Shooter|Xbox|2010|false|8.3
+8|Stardew Valley|ConcernedApe|Simulation|PC|2016|false|9.1
