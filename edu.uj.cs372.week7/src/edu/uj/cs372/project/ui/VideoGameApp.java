@@ -6,7 +6,7 @@ import edu.uj.cs372.project.model.VideoGame;
 import edu.uj.cs372.project.service.VideoGameManager;
 import edu.uj.cs372.project.service.VideoGameValidator;
 import edu.uj.cs372.project.persistence.VideoGamePersistence;
-import edu.uj.cs372.project.persistence.GameRepository;
+import edu.uj.cs372.project.service.LibraryService;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -44,8 +44,11 @@ public class VideoGameApp extends Application
     private final VideoGameManager manager =
         new VideoGameManager();
 
-    private final GameRepository persistence =
-        new VideoGamePersistence();
+    private final LibraryService libraryService =
+        new LibraryService(
+            manager,
+            new VideoGamePersistence()
+        );
 
     // Available genres
     private static final String[] GENRES =
@@ -922,7 +925,7 @@ public class VideoGameApp extends Application
     {
         try
         {
-            persistence.saveGames(manager.getAllGames());
+            libraryService.saveLibrary();
 
             showAlert(
                 Alert.AlertType.INFORMATION,
@@ -955,7 +958,7 @@ public class VideoGameApp extends Application
     {
         try
         {
-            manager.replaceAllGames(persistence.loadGames());
+            libraryService.loadLibrary();
 
             refreshGameList();
 
