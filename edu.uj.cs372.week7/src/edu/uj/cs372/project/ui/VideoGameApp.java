@@ -15,8 +15,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.ButtonType;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.geometry.Insets;
+import javafx.scene.layout.Priority;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -25,6 +30,8 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
+
+import javax.swing.text.html.ListView;
 
 public class VideoGameApp extends Application
 {
@@ -51,7 +58,8 @@ public class VideoGameApp extends Application
     };
 
     // Display controls
-    private ListView<VideoGame> gameListView;
+    private TableView<VideoGame> gameListView;
+    private Label statusLabel;
     private Label gameDetailsLabel;
 
     // Input controls
@@ -70,35 +78,140 @@ public class VideoGameApp extends Application
     public void start(Stage primaryStage)
     {
         loadSampleGames();
+
         initializeControls();
         configureGameList();
         refreshGameList();
 
-        Label titleLabel = new Label("Video Game Library");
+        //Application heading
+        Label titleLabel = new Label(
+            "Video Game Library Manager"
+        );
 
+        titleLabel.setStyle(
+            "-fx-font-size: 24px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        //Game management buttons
         Button addGameButton = new Button("Add Game");
-        addGameButton.setOnAction(event -> handleAddGame());
+
+        addGameButton.setOnAction(
+            event -> handleAddGame()
+        );
+
+        Button updateGameButton =
+            new Button("Update Selected Game");
+
+        updateGameButton.setOnAction(
+            event -> handleUpdateGame()
+        );
 
         Button removeGameButton =
             new Button("Remove Selected Game");
-        removeGameButton.setOnAction(event -> handleRemoveGame());
 
-        VBox layout = new VBox(15);
+        removeGameButton.setOnAction(
+            event -> handleRemoveGame()
+        );
 
-        layout.getChildren().addAll(
-            titleLabel,
-            gameListView,
-            gameDetailsLabel,
+        Button toggleCompletedButton =
+            new Button("Toggle Completion");
+
+        toggleCompletedButton.setOnAction(
+            event -> handleToggleCompleted()
+        );
+
+        Button clearButton = new Button("Clear Form");
+
+        clearButton.setOnAction(
+            event -> clearInputFields()
+        );
+
+        //Collection management controls
+        HBox collectionButtons = new HBox(
+            10,
+            toggleCompletedButton,
+            removeGameButton
+        );
+
+        //Left side of the application
+        VBox libraryLayout = new VBox(
+            10,
             createFilterLayout(),
-            createInputGrid(),
-            addGameButton,
-            removeGameButton,
+            gameListView,
+            collectionButtons,
             createPersistenceLayout()
         );
 
-        Scene scene = new Scene(layout, 700, 700);
+        VBox.setVgrow(
+            gameListView,
+            Priority.ALWAYS
+        );
 
-        primaryStage.setTitle("Video Game Library Manager");
+        HBox.setHgrow(
+            libraryLayout,
+            Priority.ALWAYS
+        );
+
+        //Right side of the application
+        Label formHeading = new Label("Game Information");
+
+        formHeading.setStyle(
+            "-fx-font-size: 18px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        addGameButton.setMaxWidth(Double.MAX_VALUE);
+        updateGameButton.setMaxWidth(Double.MAX_VALUE);
+        clearButton.setMaxWidth(Double.MAX_VALUE);
+
+        VBox formLayout = new VBox(
+            12,
+            formHeading,
+            createInputGrid(),
+            addGameButton,
+            updateGameButton,
+            clearButton,
+            gameDetailsLabel
+        );
+
+        formLayout.setPrefWidth(300);
+        formLayout.setMinWidth(280);
+
+        //Combine both sides
+        HBox contentLayout = new HBox(
+            20,
+            libraryLayout,
+            formLayout
+        );
+
+        VBox layout = new VBox(
+            15,
+            titleLabel,
+            contentLayout,
+            statusLabel
+        );
+
+        layout.setPadding(new Insets(20));
+
+        VBox.setVgrow(
+            contentLayout,
+            Priority.ALWAYS
+        );
+
+        Scene scene = new Scene(
+            layout,
+            1150,
+            700
+        );
+
+        primaryStage.setTitle(
+            "Video Game Library Manager"
+        );
+
+        primaryStage.setMinWidth(950);
+        primaryStage.setMinHeight(650);
+
         primaryStage.setScene(scene);
         primaryStage.show();
     }
@@ -106,7 +219,13 @@ public class VideoGameApp extends Application
     // Initialize the application's controls
     private void initializeControls()
     {
-        gameListView = new ListView<>();
+        gameListView = new TableView<>();
+
+        gameListView.setPlaceholder(
+            new Label("No matching video games found.")
+        );
+
+        statusLabel = new Label("Ready");
 
         gameDetailsLabel =
             new Label("Select a game to view its details.");
@@ -138,47 +257,102 @@ public class VideoGameApp extends Application
         filterGenreBox.setPromptText("Select genre to filter");
     }
 
-    // Configure the list display and selection behavior
+    //Configure the table display and selection behavior
     private void configureGameList()
     {
-        gameListView.setCellFactory(listView ->
-            new ListCell<VideoGame>()
-            {
-                @Override
-                protected void updateItem(
-                    VideoGame game, boolean empty)
-                {
-                    super.updateItem(game, empty);
+        TableColumn<VideoGame, String> titleColumn =
+            new TableColumn<>("Title");
 
-                    if (empty || game == null)
-                    {
-                        setText(null);
-                    }
-                    else
-                    {
-                        String completionStatus =
-                            game.isCompleted()
-                            ? "Completed" : "Not Completed";
+        titleColumn.setCellValueFactory(data ->
+            new ReadOnlyStringWrapper(
+                data.getValue().getTitle()
+            )
+        );
 
-                        setText(
-                            game.getTitle() +
-                            " | " + game.getGenre() +
-                            " | " + game.getPlatform() +
-                            " | Rating: " +
-                            game.getRating() + "/10" +
-                            " | " + completionStatus
-                        );
-                    }
-                }
-            }
+        titleColumn.setPrefWidth(230);
+
+        TableColumn<VideoGame, String> genreColumn =
+            new TableColumn<>("Genre");
+
+        genreColumn.setCellValueFactory(data ->
+            new ReadOnlyStringWrapper(
+                data.getValue().getGenre()
+            )
+        );
+
+        genreColumn.setPrefWidth(120);
+
+        TableColumn<VideoGame, String> platformColumn =
+            new TableColumn<>("Platform");
+
+        platformColumn.setCellValueFactory(data ->
+            new ReadOnlyStringWrapper(
+                data.getValue().getPlatform()
+            )
+        );
+
+        platformColumn.setPrefWidth(130);
+
+        TableColumn<VideoGame, Integer> yearColumn =
+            new TableColumn<>("Year");
+
+        yearColumn.setCellValueFactory(data ->
+            new ReadOnlyObjectWrapper<>(
+                data.getValue().getReleaseYear()
+            )
+        );
+
+        yearColumn.setPrefWidth(70);
+
+        TableColumn<VideoGame, Double> ratingColumn =
+            new TableColumn<>("Rating");
+
+        ratingColumn.setCellValueFactory(data ->
+            new ReadOnlyObjectWrapper<>(
+                data.getValue().getRating()
+            )
+        );
+
+        ratingColumn.setPrefWidth(70);
+
+        TableColumn<VideoGame, String> completedColumn =
+            new TableColumn<>("Completed");
+
+        completedColumn.setCellValueFactory(data ->
+            new ReadOnlyStringWrapper(
+                data.getValue().isCompleted()
+                    ? "Yes" : "No"
+            )
+        );
+
+        completedColumn.setPrefWidth(100);
+
+        gameListView.getColumns().add(titleColumn);
+        gameListView.getColumns().add(genreColumn);
+        gameListView.getColumns().add(platformColumn);
+        gameListView.getColumns().add(yearColumn);
+        gameListView.getColumns().add(ratingColumn);
+        gameListView.getColumns().add(completedColumn);
+
+        gameListView.setColumnResizePolicy(
+            TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
         );
 
         gameListView.getSelectionModel()
             .selectedItemProperty()
             .addListener(
                 (observable, oldGame, selectedGame) ->
-                    displayGameDetails(selectedGame)
+                {
+                    displayGameDetails(selectedGame);
+
+                    if (selectedGame != null)
+                    {
+                        populateInputFields(selectedGame);
+                    }
+                }
             );
+
+        gameListView.getSortOrder().add(titleColumn);
     }
 
     // Display information about the selected game
@@ -203,6 +377,30 @@ public class VideoGameApp extends Application
                 "\nRating: " + game.getRating() + "/10"
             );
         }
+    }
+
+    //Populate the input form with the selected game
+    private void populateInputFields(VideoGame game)
+    {
+        titleField.setText(game.getTitle());
+
+        developerField.setText(game.getDeveloper());
+
+        genreBox.setValue(game.getGenre());
+
+        platformField.setText(game.getPlatform());
+
+        yearField.setText(
+            String.valueOf(game.getReleaseYear())
+        );
+
+        completedCheckBox.setSelected(
+            game.isCompleted()
+        );
+
+        ratingField.setText(
+            String.valueOf(game.getRating())
+        );
     }
 
     // Construct the input form
@@ -277,7 +475,7 @@ public class VideoGameApp extends Application
     }
 
     // Retrieve and validate information from the input form
-    private VideoGame createGameFromInput()
+    private VideoGame createGameFromInput(int gameId)
     {
         String gameTitle = titleField.getText().trim();
         String developer = developerField.getText().trim();
@@ -304,7 +502,7 @@ public class VideoGameApp extends Application
         double rating = Double.parseDouble(ratingText);
 
         return new VideoGame(
-            manager.getNextGameId(),
+            gameId,
             gameTitle,
             developer,
             genre,
@@ -320,14 +518,18 @@ public class VideoGameApp extends Application
     {
         try
         {
-            VideoGame newGame = createGameFromInput();
+            VideoGame newGame = createGameFromInput(
+                manager.getNextGameId()
+            );
 
             manager.addGame(newGame);
 
             refreshGameList();
             clearInputFields();
 
-            System.out.println("Game added successfully!");
+            statusLabel.setText(
+                "Added: " + newGame.getTitle()
+            );
         }
         catch (NumberFormatException e)
         {
@@ -345,6 +547,111 @@ public class VideoGameApp extends Application
                 Alert.AlertType.ERROR,
                 "Invalid Input",
                 "Invalid Game Information",
+                e.getMessage()
+            );
+        }
+    }
+
+    //Update the selected game's information
+    private void handleUpdateGame()
+    {
+        VideoGame selectedGame = gameListView
+            .getSelectionModel()
+            .getSelectedItem();
+
+        if (selectedGame == null)
+        {
+            showAlert(
+                Alert.AlertType.WARNING,
+                "No Game Selected",
+                "Selection Required",
+                "Please select a game to update."
+            );
+
+            return;
+        }
+
+        try
+        {
+            VideoGame updatedGame = createGameFromInput(
+                selectedGame.getGameId()
+            );
+
+            manager.updateGame(updatedGame);
+
+            refreshGameList();
+            clearInputFields();
+
+            statusLabel.setText(
+                "Updated: " + updatedGame.getTitle()
+            );
+        }
+        catch (NumberFormatException e)
+        {
+            showAlert(
+                Alert.AlertType.ERROR,
+                "Invalid Input",
+                "Invalid Number",
+                "Release year must be a whole number, " +
+                "and rating must be a valid number."
+            );
+        }
+        catch (IllegalArgumentException e)
+        {
+            showAlert(
+                Alert.AlertType.ERROR,
+                "Invalid Input",
+                "Unable to Update Game",
+                e.getMessage()
+            );
+        }
+    }
+
+    //Toggle the selected game's completion status
+    private void handleToggleCompleted()
+    {
+        VideoGame selectedGame = gameListView
+            .getSelectionModel()
+            .getSelectedItem();
+
+        if (selectedGame == null)
+        {
+            showAlert(
+                Alert.AlertType.WARNING,
+                "No Game Selected",
+                "Selection Required",
+                "Please select a game first."
+            );
+
+            return;
+        }
+
+        try
+        {
+            manager.toggleCompleted(
+                selectedGame.getGameId()
+            );
+
+            VideoGame updatedGame = manager.getGame(
+                selectedGame.getGameId()
+            );
+
+            refreshGameList();
+            clearInputFields();
+
+            statusLabel.setText(
+                updatedGame.getTitle() + " marked as " +
+                (updatedGame.isCompleted()
+                    ? "completed."
+                    : "uncompleted.")
+            );
+        }
+        catch (IllegalArgumentException e)
+        {
+            showAlert(
+                Alert.AlertType.ERROR,
+                "Update Failed",
+                "Unable to Change Completion Status",
                 e.getMessage()
             );
         }
@@ -370,12 +677,35 @@ public class VideoGameApp extends Application
             return;
         }
 
+        Alert confirmation = new Alert(
+            Alert.AlertType.CONFIRMATION
+        );
+
+        confirmation.setTitle("Confirm Removal");
+
+        confirmation.setHeaderText(
+            "Remove " + selectedGame.getTitle() + "?"
+        );
+
+        confirmation.setContentText(
+            "Are you sure you want to remove this game " +
+            "from your library?"
+        );
+
+        if (confirmation.showAndWait()
+                .orElse(ButtonType.CANCEL) != ButtonType.OK)
+        {
+            return;
+        }
+
         manager.removeGame(selectedGame.getGameId());
 
         refreshGameList();
 
-        System.out.println(
-            "Removed game: " + selectedGame.getTitle()
+        clearInputFields();
+
+        statusLabel.setText(
+            "Removed: " + selectedGame.getTitle()
         );
     }
 
@@ -469,16 +799,24 @@ public class VideoGameApp extends Application
         }
     }
 
-    // Refresh the displayed collection
+    //Refresh the displayed collection
     private void refreshGameList()
     {
-        gameListView.getItems().setAll(manager.getAllGames());
+        gameListView.getSelectionModel().clearSelection();
+
+        gameListView.getItems().setAll(
+            manager.getAllGames()
+        );
+
+        gameListView.sort();
+
         filterGenreBox.setValue(null);
     }
 
     // Clear the input form after adding a game
     private void clearInputFields()
     {
+        gameListView.getSelectionModel().clearSelection();
         titleField.clear();
         developerField.clear();
         genreBox.setValue(null);
