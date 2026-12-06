@@ -28,6 +28,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.util.List;
+import java.util.Locale;
+
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
 
@@ -71,8 +74,21 @@ public class VideoGameApp extends Application
     private CheckBox completedCheckBox;
     private TextField ratingField;
 
-    // Filter control
+    //Search and filtering controls
+    private TextField searchField;
+    private ComboBox<String> filterPlatformBox;
+    private ComboBox<String> filterCompletionBox;
     private ComboBox<String> filterGenreBox;
+
+    //Collection statistics
+    private Label totalGamesLabel;
+    private Label completedGamesLabel;
+    private Label uncompletedGamesLabel;
+    private Label averageRatingLabel;
+    private Label completionPercentageLabel;
+
+    //Filtered collection information
+    private Label resultsLabel;
 
     @Override
     public void start(Stage primaryStage)
@@ -188,10 +204,11 @@ public class VideoGameApp extends Application
         VBox layout = new VBox(
             15,
             titleLabel,
+            createStatisticsLayout(),
             contentLayout,
             statusLabel
         );
-
+        
         layout.setPadding(new Insets(20));
 
         VBox.setVgrow(
@@ -255,6 +272,37 @@ public class VideoGameApp extends Application
         filterGenreBox = new ComboBox<>();
         filterGenreBox.getItems().addAll(GENRES);
         filterGenreBox.setPromptText("Select genre to filter");
+
+        //Title search
+        searchField = new TextField();
+
+        searchField.setPromptText("Search by title...");
+
+        //Platform filter
+        filterPlatformBox = new ComboBox<>();
+
+        filterPlatformBox.setPromptText("All Platforms");
+
+        //Completion filter
+        filterCompletionBox = new ComboBox<>();
+
+        filterCompletionBox.getItems().addAll(
+            "All Games",
+            "Completed",
+            "Uncompleted"
+        );
+
+        filterCompletionBox.setValue("All Games");
+
+        //Collection statistics
+        totalGamesLabel = new Label();
+        completedGamesLabel = new Label();
+        uncompletedGamesLabel = new Label();
+        averageRatingLabel = new Label();
+        completionPercentageLabel = new Label();
+
+        //Search results
+        resultsLabel = new Label();
     }
 
     //Configure the table display and selection behavior
@@ -355,6 +403,31 @@ public class VideoGameApp extends Application
         gameListView.getSortOrder().add(titleColumn);
     }
 
+    //Update available platforms based on the library
+    private void refreshPlatformOptions()
+    {
+        String selectedPlatform =
+            filterPlatformBox.getValue();
+
+        List<String> platforms = manager.getAllGames()
+            .stream()
+            .map(VideoGame::getPlatform)
+            .distinct()
+            .sorted(String.CASE_INSENSITIVE_ORDER)
+            .toList();
+
+        filterPlatformBox.getItems().setAll(platforms);
+
+        if (platforms.contains(selectedPlatform))
+        {
+            filterPlatformBox.setValue(selectedPlatform);
+        }
+        else
+        {
+            filterPlatformBox.setValue(null);
+        }
+    }
+
     // Display information about the selected game
     private void displayGameDetails(VideoGame game)
     {
@@ -435,24 +508,76 @@ public class VideoGameApp extends Application
         return inputGrid;
     }
 
-    // Construct the filter controls
-    private HBox createFilterLayout()
+    //Create the search and filtering controls
+    private VBox createFilterLayout()
     {
-        Button filterButton = new Button("Filter by Genre");
-        filterButton.setOnAction(event -> handleFilter());
+        Label searchLabel = new Label("Search Library");
 
-        Button showAllButton = new Button("Show All Games");
-        showAllButton.setOnAction(event -> refreshGameList());
-
-        HBox filterLayout = new HBox(10);
-
-        filterLayout.getChildren().addAll(
-            filterGenreBox,
-            filterButton,
-            showAllButton
+        searchLabel.setStyle(
+            "-fx-font-weight: bold;"
         );
 
-        return filterLayout;
+        filterGenreBox.setPromptText("All Genres");
+
+        filterGenreBox.setMaxWidth(Double.MAX_VALUE);
+        filterPlatformBox.setMaxWidth(Double.MAX_VALUE);
+        filterCompletionBox.setMaxWidth(Double.MAX_VALUE);
+
+        HBox.setHgrow(
+            filterGenreBox,
+            Priority.ALWAYS
+        );
+
+        HBox.setHgrow(
+            filterPlatformBox,
+            Priority.ALWAYS
+        );
+
+        HBox.setHgrow(
+            filterCompletionBox,
+            Priority.ALWAYS
+        );
+
+        //Update results when the user types
+        searchField.textProperty().addListener(
+            (observable, oldValue, newValue) ->
+                handleFilter()
+        );
+
+        //Update results when filters change
+        filterGenreBox.setOnAction(
+            event -> handleFilter()
+        );
+
+        filterPlatformBox.setOnAction(
+            event -> handleFilter()
+        );
+
+        filterCompletionBox.setOnAction(
+            event -> handleFilter()
+        );
+
+        Button resetButton = new Button("Reset Filters");
+
+        resetButton.setOnAction(
+            event -> resetFilters()
+        );
+
+        HBox filterRow = new HBox(
+            10,
+            filterGenreBox,
+            filterPlatformBox,
+            filterCompletionBox,
+            resetButton
+        );
+
+        return new VBox(
+            8,
+            searchLabel,
+            searchField,
+            filterRow,
+            resultsLabel
+        );
     }
 
     // Construct the persistence controls
@@ -709,25 +834,48 @@ public class VideoGameApp extends Application
         );
     }
 
-    // Filter the displayed library by genre
+    //Apply the current search and filter criteria
     private void handleFilter()
     {
-        String selectedGenre = filterGenreBox.getValue();
+        String title = searchField.getText();
 
-        if (selectedGenre == null)
+        String genre = filterGenreBox.getValue();
+
+        String platform = filterPlatformBox.getValue();
+
+        String completion =
+            filterCompletionBox.getValue();
+
+        Boolean completed = null;
+
+        if ("Completed".equals(completion))
         {
-            showAlert(
-                Alert.AlertType.WARNING,
-                "No Genre Selected",
-                "Selection Required",
-                "Please select a genre before filtering."
-            );
-
-            return;
+            completed = true;
+        }
+        else if ("Uncompleted".equals(completion))
+        {
+            completed = false;
         }
 
-        gameListView.getItems().setAll(
-            manager.filterByGenre(selectedGenre)
+        List<VideoGame> filteredGames =
+            manager.searchGames(
+                title,
+                genre,
+                platform,
+                completed
+            );
+
+        gameListView.getSelectionModel()
+            .clearSelection();
+
+        gameListView.getItems().setAll(filteredGames);
+
+        gameListView.sort();
+
+        resultsLabel.setText(
+            "Showing " + filteredGames.size() +
+            " of " + manager.getTotalGameCount() +
+            " games"
         );
     }
 
@@ -799,18 +947,138 @@ public class VideoGameApp extends Application
         }
     }
 
-    //Refresh the displayed collection
+    //Refresh the collection and associated information
     private void refreshGameList()
     {
-        gameListView.getSelectionModel().clearSelection();
+        refreshPlatformOptions();
 
-        gameListView.getItems().setAll(
-            manager.getAllGames()
+        handleFilter();
+
+        refreshStatistics();
+    }
+
+    //Create an individual statistics display
+    private VBox createStatCard(
+        String title,
+        Label valueLabel)
+    {
+        Label heading = new Label(title);
+
+        heading.setStyle(
+            "-fx-font-size: 12px;" +
+            "-fx-text-fill: #64748b;"
         );
 
-        gameListView.sort();
+        valueLabel.setStyle(
+            "-fx-font-size: 24px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        VBox card = new VBox(
+            5,
+            heading,
+            valueLabel
+        );
+
+        card.setPadding(new Insets(12));
+
+        card.setStyle(
+            "-fx-background-color: #f1f5f9;" +
+            "-fx-background-radius: 8px;"
+        );
+
+        card.setMaxWidth(Double.MAX_VALUE);
+
+        HBox.setHgrow(card, Priority.ALWAYS);
+
+        return card;
+    }
+
+    //Create the collection statistics layout
+    private HBox createStatisticsLayout()
+    {
+        return new HBox(
+            10,
+
+            createStatCard(
+                "Total Games",
+                totalGamesLabel
+            ),
+
+            createStatCard(
+                "Completed",
+                completedGamesLabel
+            ),
+
+            createStatCard(
+                "Uncompleted",
+                uncompletedGamesLabel
+            ),
+
+            createStatCard(
+                "Average Rating",
+                averageRatingLabel
+            ),
+
+            createStatCard(
+                "Completion",
+                completionPercentageLabel
+            )
+        );
+    }
+
+    //Update statistics based on the current library
+    private void refreshStatistics()
+    {
+        totalGamesLabel.setText(
+            String.valueOf(
+                manager.getTotalGameCount()
+            )
+        );
+
+        completedGamesLabel.setText(
+            String.valueOf(
+                manager.getCompletedGameCount()
+            )
+        );
+
+        uncompletedGamesLabel.setText(
+            String.valueOf(
+                manager.getUncompletedGameCount()
+            )
+        );
+
+        averageRatingLabel.setText(
+            String.format(
+                Locale.US,
+                "%.1f / 10",
+                manager.getAverageRating()
+            )
+        );
+
+        completionPercentageLabel.setText(
+            String.format(
+                Locale.US,
+                "%.1f%%",
+                manager.getCompletionPercentage()
+            )
+        );
+    }
+
+    //Reset all search and filtering controls
+    private void resetFilters()
+    {
+        searchField.clear();
 
         filterGenreBox.setValue(null);
+
+        filterPlatformBox.setValue(null);
+
+        filterCompletionBox.setValue("All Games");
+
+        handleFilter();
+
+        statusLabel.setText("Filters cleared.");
     }
 
     // Clear the input form after adding a game
