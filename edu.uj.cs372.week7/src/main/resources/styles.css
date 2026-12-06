@@ -1,0 +1,274 @@
+
+/* ========================================
+   APPLICATION THEME
+   ======================================== */
+
+.root
+{
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 13px;
+
+    -fx-base: #1e293b;
+    -fx-background: #111827;
+    -fx-control-inner-background: #1e293b;
+    -fx-accent: #6366f1;
+
+    -fx-background-color: #111827;
+    -fx-focus-color: #818cf8;
+    -fx-faint-focus-color: transparent;
+}
+
+/* ========================================
+   LABELS AND HEADINGS
+   ======================================== */
+
+.label
+{
+    -fx-text-fill: #e2e8f0;
+}
+
+.app-title
+{
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.section-heading
+{
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.secondary-label
+{
+    -fx-text-fill: #94a3b8;
+}
+
+/* ========================================
+   STATISTICS CARDS
+   ======================================== */
+
+.stat-card
+{
+    -fx-background-color: #1e293b;
+    -fx-background-radius: 8px;
+    -fx-border-color: #334155;
+    -fx-border-radius: 8px;
+}
+
+.stat-heading
+{
+    -fx-font-size: 12px;
+    -fx-text-fill: #94a3b8;
+}
+
+.stat-value
+{
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.completed-stat
+{
+    -fx-text-fill: #4ade80;
+}
+
+.uncompleted-stat
+{
+    -fx-text-fill: #fbbf24;
+}
+
+.completion-stat
+{
+    -fx-text-fill: #a5b4fc;
+}
+
+/* ========================================
+   GAME INFORMATION PANEL
+   ======================================== */
+
+.form-panel
+{
+    -fx-background-color: #1e293b;
+    -fx-background-radius: 10px;
+    -fx-border-color: #334155;
+    -fx-border-radius: 10px;
+    -fx-padding: 15px;
+}
+
+/* ========================================
+   TEXT FIELDS AND COMBO BOXES
+   ======================================== */
+
+.text-field,
+.combo-box
+{
+    -fx-background-color: #111827;
+    -fx-background-radius: 5px;
+    -fx-border-color: #475569;
+    -fx-border-radius: 5px;
+    -fx-text-fill: #f8fafc;
+    -fx-prompt-text-fill: #94a3b8;
+}
+
+.text-field:focused,
+.combo-box:focused
+{
+    -fx-border-color: #818cf8;
+}
+
+.combo-box .list-cell
+{
+    -fx-text-fill: #e2e8f0;
+}
+
+.combo-box-popup .list-view
+{
+    -fx-background-color: #1e293b;
+    -fx-border-color: #475569;
+}
+
+.combo-box-popup .list-cell
+{
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #e2e8f0;
+}
+
+.combo-box-popup .list-cell:hover,
+.combo-box-popup .list-cell:selected
+{
+    -fx-background-color: #4338ca;
+    -fx-text-fill: white;
+}
+
+.check-box
+{
+    -fx-text-fill: #e2e8f0;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+
+.button
+{
+    -fx-background-color: #334155;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #f8fafc;
+    -fx-padding: 8px 14px;
+    -fx-cursor: hand;
+}
+
+.button:hover
+{
+    -fx-background-color: #475569;
+}
+
+.button:pressed
+{
+    -fx-background-color: #1e293b;
+}
+
+.primary-button
+{
+    -fx-background-color: #4f46e5;
+    -fx-font-weight: bold;
+}
+
+.primary-button:hover
+{
+    -fx-background-color: #6366f1;
+}
+
+.success-button
+{
+    -fx-background-color: #166534;
+}
+
+.success-button:hover
+{
+    -fx-background-color: #15803d;
+}
+
+.danger-button
+{
+    -fx-background-color: #991b1b;
+}
+
+.danger-button:hover
+{
+    -fx-background-color: #b91c1c;
+}
+
+/* ========================================
+   TABLE VIEW
+   ======================================== */
+
+.table-view
+{
+    -fx-background-color: #1e293b;
+    -fx-background-radius: 8px;
+    -fx-border-color: #334155;
+    -fx-border-radius: 8px;
+    -fx-table-cell-border-color: transparent;
+}
+
+.table-view .column-header-background,
+.table-view .column-header,
+.table-view .filler
+{
+    -fx-background-color: #334155;
+}
+
+.table-view .column-header .label
+{
+    -fx-text-fill: #e2e8f0;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 4px;
+}
+
+.table-row-cell
+{
+    -fx-background-color: #1e293b;
+    -fx-cell-size: 32px;
+}
+
+.table-row-cell:odd
+{
+    -fx-background-color: #253247;
+}
+
+.table-row-cell:filled:hover
+{
+    -fx-background-color: #334155;
+}
+
+.table-row-cell:filled:selected
+{
+    -fx-background-color: #4338ca;
+}
+
+.table-cell
+{
+    -fx-text-fill: #e2e8f0;
+}
+
+.table-row-cell:selected .table-cell
+{
+    -fx-text-fill: white;
+}
+
+/* ========================================
+   STATUS BAR
+   ======================================== */
+
+.status-bar
+{
+    -fx-background-color: #1e293b;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #94a3b8;
+    -fx-padding: 10px;
+}

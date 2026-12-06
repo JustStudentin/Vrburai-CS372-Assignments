@@ -30,6 +30,8 @@ import javafx.stage.Stage;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
@@ -104,10 +106,7 @@ public class VideoGameApp extends Application
             "Video Game Library Manager"
         );
 
-        titleLabel.setStyle(
-            "-fx-font-size: 24px;" +
-            "-fx-font-weight: bold;"
-        );
+        titleLabel.getStyleClass().add("app-title");
 
         //Game management buttons
         Button addGameButton = new Button("Add Game");
@@ -143,6 +142,18 @@ public class VideoGameApp extends Application
             event -> clearInputFields()
         );
 
+        addGameButton.getStyleClass()
+            .add("primary-button");
+
+        updateGameButton.getStyleClass()
+            .add("primary-button");
+
+        removeGameButton.getStyleClass()
+            .add("danger-button");
+
+        toggleCompletedButton.getStyleClass()
+            .add("success-button");
+
         //Collection management controls
         HBox collectionButtons = new HBox(
             10,
@@ -172,11 +183,7 @@ public class VideoGameApp extends Application
         //Right side of the application
         Label formHeading = new Label("Game Information");
 
-        formHeading.setStyle(
-            "-fx-font-size: 18px;" +
-            "-fx-font-weight: bold;"
-        );
-
+        formHeading.getStyleClass().add("section-heading");
         addGameButton.setMaxWidth(Double.MAX_VALUE);
         updateGameButton.setMaxWidth(Double.MAX_VALUE);
         clearButton.setMaxWidth(Double.MAX_VALUE);
@@ -191,8 +198,10 @@ public class VideoGameApp extends Application
             gameDetailsLabel
         );
 
-        formLayout.setPrefWidth(300);
-        formLayout.setMinWidth(280);
+        formLayout.getStyleClass().add("form-panel");
+
+        formLayout.setPrefWidth(330);
+        formLayout.setMinWidth(310);
 
         //Combine both sides
         HBox contentLayout = new HBox(
@@ -208,7 +217,7 @@ public class VideoGameApp extends Application
             contentLayout,
             statusLabel
         );
-        
+
         layout.setPadding(new Insets(20));
 
         VBox.setVgrow(
@@ -220,6 +229,13 @@ public class VideoGameApp extends Application
             layout,
             1150,
             700
+        );
+
+        //Load the application stylesheet
+        scene.getStylesheets().add(
+            getClass()
+                .getResource("/styles.css")
+                .toExternalForm()
         );
 
         primaryStage.setTitle(
@@ -243,6 +259,9 @@ public class VideoGameApp extends Application
         );
 
         statusLabel = new Label("Ready");
+        statusLabel.getStyleClass().add("status-bar");
+
+        statusLabel.setMaxWidth(Double.MAX_VALUE);
 
         gameDetailsLabel =
             new Label("Select a game to view its details.");
@@ -301,8 +320,18 @@ public class VideoGameApp extends Application
         averageRatingLabel = new Label();
         completionPercentageLabel = new Label();
 
+        completedGamesLabel.getStyleClass()
+        .add("completed-stat");
+
+        uncompletedGamesLabel.getStyleClass()
+            .add("uncompleted-stat");
+
+        completionPercentageLabel.getStyleClass()
+            .add("completion-stat");
+
         //Search results
         resultsLabel = new Label();
+        resultsLabel.getStyleClass().add("secondary-label");
     }
 
     //Configure the table display and selection behavior
@@ -409,23 +438,32 @@ public class VideoGameApp extends Application
         String selectedPlatform =
             filterPlatformBox.getValue();
 
-        List<String> platforms = manager.getAllGames()
-            .stream()
-            .map(VideoGame::getPlatform)
-            .distinct()
-            .sorted(String.CASE_INSENSITIVE_ORDER)
-            .toList();
+        Set<String> platforms = new TreeSet<>(
+            String.CASE_INSENSITIVE_ORDER
+        );
+
+        for (VideoGame game : manager.getAllGames())
+        {
+            platforms.add(game.getPlatform());
+        }
 
         filterPlatformBox.getItems().setAll(platforms);
 
-        if (platforms.contains(selectedPlatform))
+        String matchingPlatform = null;
+
+        if (selectedPlatform != null)
         {
-            filterPlatformBox.setValue(selectedPlatform);
+            for (String platform : platforms)
+            {
+                if (platform.equalsIgnoreCase(selectedPlatform))
+                {
+                    matchingPlatform = platform;
+                    break;
+                }
+            }
         }
-        else
-        {
-            filterPlatformBox.setValue(null);
-        }
+
+        filterPlatformBox.setValue(matchingPlatform);
     }
 
     // Display information about the selected game
@@ -892,7 +930,13 @@ public class VideoGameApp extends Application
                 "Library Saved",
                 "Your video game library was saved to games.txt."
             );
+
+            statusLabel.setText(
+                "Library saved successfully. " +
+                manager.getTotalGameCount() + " games saved."
+            );
         }
+
         catch (IOException |
                IllegalArgumentException |
                SecurityException e)
@@ -914,6 +958,14 @@ public class VideoGameApp extends Application
             manager.replaceAllGames(persistence.loadGames());
 
             refreshGameList();
+
+            clearInputFields();
+
+            statusLabel.setText(
+                "Library loaded successfully. " +
+                manager.getTotalGameCount() + " games loaded."
+            );
+
             gameListView.getSelectionModel().clearSelection();
 
             showAlert(
@@ -964,15 +1016,9 @@ public class VideoGameApp extends Application
     {
         Label heading = new Label(title);
 
-        heading.setStyle(
-            "-fx-font-size: 12px;" +
-            "-fx-text-fill: #64748b;"
-        );
+        heading.getStyleClass().add("stat-heading");
 
-        valueLabel.setStyle(
-            "-fx-font-size: 24px;" +
-            "-fx-font-weight: bold;"
-        );
+        valueLabel.getStyleClass().add("stat-value");
 
         VBox card = new VBox(
             5,
@@ -982,10 +1028,7 @@ public class VideoGameApp extends Application
 
         card.setPadding(new Insets(12));
 
-        card.setStyle(
-            "-fx-background-color: #f1f5f9;" +
-            "-fx-background-radius: 8px;"
-        );
+        card.getStyleClass().add("stat-card");
 
         card.setMaxWidth(Double.MAX_VALUE);
 
