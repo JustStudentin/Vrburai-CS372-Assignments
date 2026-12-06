@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.Comparator;
+import java.util.Locale;
 
 public class VideoGameManager
 {
@@ -33,6 +35,47 @@ public class VideoGameManager
         {
             System.out.println("Game with ID " + game.getGameId() + " already exists.");
         }
+    }
+
+    //Update an existing game in the library
+    public void updateGame(VideoGame game)
+    {
+        VideoGameValidator.validateGame(game);
+
+        if (!gameLibrary.containsKey(game.getGameId()))
+        {
+            throw new IllegalArgumentException(
+                "Game with ID " + game.getGameId() + " does not exist."
+            );
+        }
+
+        gameLibrary.put(game.getGameId(), game);
+    }
+
+    //Toggle the completion status of an existing game
+    public void toggleCompleted(int gameId)
+    {
+        VideoGame game = getGame(gameId);
+
+        if (game == null)
+        {
+            throw new IllegalArgumentException(
+                "Game with ID " + gameId + " does not exist."
+            );
+        }
+
+        VideoGame updatedGame = new VideoGame(
+            game.getGameId(),
+            game.getTitle(),
+            game.getDeveloper(),
+            game.getGenre(),
+            game.getPlatform(),
+            game.getReleaseYear(),
+            !game.isCompleted(),
+            game.getRating()
+        );
+
+        updateGame(updatedGame);
     }
 
     //Check whether a game ID already exists
@@ -80,6 +123,71 @@ public class VideoGameManager
         );
     }
 
+    //Search for games containing the supplied title
+    public List<VideoGame> searchByTitle(String title)
+    {
+        if (title == null || title.isBlank())
+        {
+            return getAllGames();
+        }
+
+        String searchTerm = title.trim().toLowerCase(Locale.ROOT);
+
+        return filterGames(
+            game -> game.getTitle()
+                        .toLowerCase(Locale.ROOT)
+                        .contains(searchTerm)
+        );
+    }
+
+    //Filter games by their completion status
+    public List<VideoGame> filterByCompletion(boolean completed)
+    {
+        return filterGames(
+            game -> game.isCompleted() == completed
+        );
+    }
+
+    //Search and filter games using multiple criteria
+    public List<VideoGame> searchGames(
+        String title,
+        String genre,
+        String platform,
+        Boolean completed)
+    {
+        String searchTerm = title == null
+            ? ""
+            : title.trim().toLowerCase(Locale.ROOT);
+
+        return filterGames(game ->
+            game.getTitle()
+                .toLowerCase(Locale.ROOT)
+                .contains(searchTerm)
+
+            && (genre == null
+                || genre.isBlank()
+                || game.getGenre().equalsIgnoreCase(genre))
+
+            && (platform == null
+                || platform.isBlank()
+                || game.getPlatform().equalsIgnoreCase(platform))
+
+            && (completed == null
+                || game.isCompleted() == completed)
+        );
+    }
+
+    //Retrieve all games in a specified order
+    public List<VideoGame> getSortedGames(
+        Comparator<VideoGame> comparator)
+    {
+        List<VideoGame> sortedGames = getAllGames();
+
+        sortedGames.sort(comparator);
+
+        return sortedGames;
+    }
+
     //Get the total number of games in the library
     public int getTotalGameCount()
     {
@@ -116,6 +224,42 @@ public class VideoGameManager
         }
 
         return completedCount;
+    }
+
+    //Get the number of uncompleted games
+    public int getUncompletedGameCount()
+    {
+        return getTotalGameCount() - getCompletedGameCount();
+    }
+
+    //Calculate the average rating of all games
+    public double getAverageRating()
+    {
+        if (gameLibrary.isEmpty())
+        {
+            return 0.0;
+        }
+
+        double totalRating = 0.0;
+
+        for (VideoGame game : gameLibrary.values())
+        {
+            totalRating += game.getRating();
+        }
+
+        return totalRating / gameLibrary.size();
+    }
+
+    //Calculate the percentage of completed games
+    public double getCompletionPercentage()
+    {
+        if (gameLibrary.isEmpty())
+        {
+            return 0.0;
+        }
+
+        return (getCompletedGameCount() * 100.0)
+                / getTotalGameCount();
     }
 
     public void replaceAllGames(List<VideoGame> games)
